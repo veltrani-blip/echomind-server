@@ -1,0 +1,54 @@
+const db = require("../db");
+
+/*
+salva mensagem
+*/
+function saveMessage(sessionId, role, content) {
+  return new Promise((resolve, reject) => {
+
+    db.run(
+      "INSERT INTO messages (session_id, role, content) VALUES (?, ?, ?)",
+      [sessionId, role, content],
+      function (err) {
+
+        if (err) {
+          return reject(err);
+        }
+
+        resolve(this.lastID);
+
+      }
+    );
+
+  });
+}
+
+/*
+buscar histórico da sessão
+*/
+function getSessionHistory(sessionId, limit = 10) {
+
+  return new Promise((resolve, reject) => {
+
+    db.all(
+      "SELECT role, content FROM messages WHERE session_id = ? ORDER BY id ASC LIMIT ?",
+      [sessionId, limit],
+      (err, rows) => {
+
+        if (err) {
+          return reject(err);
+        }
+
+        resolve(rows);
+
+      }
+    );
+
+  });
+
+}
+
+module.exports = {
+  saveMessage,
+  getSessionHistory
+};
